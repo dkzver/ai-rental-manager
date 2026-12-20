@@ -1,5 +1,4 @@
 const express = require("express");
-const crypto = require("node:crypto");
 const path = require("node:path");
 const fs = require("node:fs");
 const Database = require("better-sqlite3");
@@ -15,18 +14,6 @@ db.pragma("journal_mode = WAL");
 db.pragma("foreign_keys = ON");
 db.pragma("busy_timeout = 5000");
 
-function authorized(req, res, next) {
-  const expected = process.env.ADMIN_TOKEN || "";
-  const supplied = (req.headers.authorization || "").replace(/^Bearer\\s+/i, "");
-  if (!expected || !supplied) return res.status(401).json({ error: "Unauthorized" });
-  const a = Buffer.from(expected);
-  const b = Buffer.from(supplied);
-  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
-    return res.status(401).json({ error: "Unauthorized" });
-  }
-  next();
-}
-const admin = [authorized];
 const route = fn => (req, res) => {
   try { fn(req, res); } catch (error) { console.error(error); res.status(500).json({ error: "Внутренняя ошибка сервера" }); }
 };
@@ -83,7 +70,7 @@ app.get("/api/public/properties", route((_req, res) => {
   res.json(all("SELECT id, name, address, description, nightly_price, capacity FROM properties WHERE status='active' ORDER BY id DESC"));
 }));
 
-app.get("/api/summary", ...admin, route((_req, res) => {
+app.get("/api/summary", route((_req, res) => {
   res.json({
     properties: one("SELECT COUNT(*) AS count FROM properties WHERE status='active'").count,
     bookings: one("SELECT COUNT(*) AS count FROM bookings WHERE status IN ('pending','confirmed')").count,
@@ -92,9 +79,9 @@ app.get("/api/summary", ...admin, route((_req, res) => {
   });
 }));
 
-app.get("/api/properties", ...admin, route((_req, res) => res.json(all("SELECT * FROM properties ORDER BY id DESC"))));
+app.get("/api/properties", route((_req, res) => res.json(all("SELECT * FROM properties ORDER BY id DESC"))));
 
-app.post("/api/properties", ...admin, route((req, res) => {
+app.post("/api/properties", route((req, res) => {
   const { name, address = "", description = "", nightly_price = 0, capacity = 2 } = req.body;
   if (!String(name || "").trim()) return res.status(400).json({ error: "Укажите название объекта" });
   const price = Number(nightly_price), people = Number(capacity);
@@ -103,7 +90,7 @@ app.post("/api/properties", ...admin, route((req, res) => {
   res.status(201).json(one("SELECT * FROM properties WHERE id=?", result.lastInsertRowid));
 }));
 
-app.patch("/api/properties/:id", ...admin, route((req, res) => {
+app.patch("/api/properties/:id", route((req, res) => {
   const current = one("SELECT * FROM properties WHERE id=?", req.params.id);
   if (!current) return res.status(404).json({ error: "Объект не найден" });
   const b = req.body;
@@ -120,11 +107,11 @@ app.patch("/api/properties/:id", ...admin, route((req, res) => {
   res.json(one("SELECT * FROM properties WHERE id=?", req.params.id));
 }));
 
-app.get("/api/bookings", ...admin, route((_req, res) => {
+app.get("/api/bookings", route((_req, res) => {
   res.json(all("SELECT b.*, p.name AS property_name FROM bookings b JOIN properties p ON p.id=b.property_id ORDER BY b.check_in DESC, b.id DESC"));
 }));
 
-app.post("/api/bookings", ...admin, route((req, res) => {
+app.post("/api/bookings", route((req, res) => {
   const { property_id, guest_name, guest_phone, check_in, check_out, guests = 1, notes = "" } = req.body;
   if (!property_id || !String(guest_name || "").trim() || !String(guest_phone || "").trim() || !validRange(check_in, check_out)) {
     return res.status(400).json({ error: "Заполните гостя, телефон и корректные даты" });
@@ -151,7 +138,7 @@ app.post("/api/bookings", ...admin, route((req, res) => {
   res.status(201).json(result.booking);
 }));
 
-app.patch("/api/bookings/:id/status", ...admin, route((req, res) => {
+app.patch("/api/bookings/:id/status", route((req, res) => {
   const allowed = ["pending", "confirmed", "cancelled", "completed"];
   if (!allowed.includes(req.body.status)) return res.status(400).json({ error: "Недопустимый статус" });
   const result = run("UPDATE bookings SET status=? WHERE id=?", req.body.status, req.params.id);
@@ -159,18 +146,18 @@ app.patch("/api/bookings/:id/status", ...admin, route((req, res) => {
   res.json(one("SELECT * FROM bookings WHERE id=?", req.params.id));
 }));
 
-app.get("/api/tasks", ...admin, route((_req, res) => {
+app.get("/api/tasks", route((_req, res) => {
   res.json(all("SELECT t.*, p.name AS property_name FROM tasks t LEFT JOIN properties p ON p.id=t.property_id ORDER BY (t.status='done'), t.due_date, t.id DESC"));
 }));
 
-app.post("/api/tasks", ...admin, route((req, res) => {
+app.post("/api/tasks", route((req, res) => {
   const { title, details = "", property_id = null, due_date = null } = req.body;
   if (!String(title || "").trim()) return res.status(400).json({ error: "Укажите название задачи" });
   const result = run("INSERT INTO tasks(title,details,property_id,due_date) VALUES(?,?,?,?)", String(title).trim(), details, property_id || null, due_date || null);
   res.status(201).json(one("SELECT * FROM tasks WHERE id=?", result.lastInsertRowid));
 }));
 
-app.patch("/api/tasks/:id", ...admin, route((req, res) => {
+app.patch("/api/tasks/:id", route((req, res) => {
   const allowed = ["open", "in_progress", "done"];
   if (!allowed.includes(req.body.status)) return res.status(400).json({ error: "Недопустимый статус" });
   const result = run("UPDATE tasks SET status=? WHERE id=?", req.body.status, req.params.id);
@@ -178,7 +165,7 @@ app.patch("/api/tasks/:id", ...admin, route((req, res) => {
   res.json(one("SELECT * FROM tasks WHERE id=?", req.params.id));
 }));
 
-app.post("/api/assistant", ...admin, (_req, res) => res.status(501).json({
+app.post("/api/assistant", (_req, res) => res.status(501).json({
   error: "AI assistant is not configured yet",
   message: "Подключение модели и безопасных инструментов будет следующим этапом."
 }));
