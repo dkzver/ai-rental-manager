@@ -12,7 +12,5 @@ services:
         value: production
       - key: ADMIN_TOKEN
         generateValue: true
-      - key: DATA_DIR
-        value: /var/data
-    # Persistent storage is required to retain SQLite data across deploys/restarts.
-    # Attach a Render persistent disk at /var/data before using this in production.
+    # SQLite uses ./data/rental.db on the free ephemeral filesystem.
+    # Attach a persistent disk and set DATA_DIR=/var/data before production use.
