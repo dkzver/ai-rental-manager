@@ -4,7 +4,15 @@
   "private": true,
   "description": "AI-assisted short-term rental operations manager",
   "main": "server.js",
-  "scripts": { "start": "node server.js", "dev": "node --watch server.js" },
-  "engines": { "node": ">=20" },
-  "dependencies": { "better-sqlite3": "^11.8.1", "express": "^4.21.2" }
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=22 <23"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.8.1",
+    "express": "^4.21.2"
+  }
 }
