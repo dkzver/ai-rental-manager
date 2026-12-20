@@ -1,10 +1,3 @@
-databases:
-  - name: rental-manager-db
-    plan: free
-    databaseName: rental_manager
-    user: rental_manager
-    region: singapore
-
 services:
   - type: web
     name: ai-rental-manager
@@ -19,7 +12,7 @@ services:
         value: production
       - key: ADMIN_TOKEN
         generateValue: true
-      - key: DATABASE_URL
-        fromDatabase:
-          name: rental-manager-db
-          property: connectionString
+      - key: DATA_DIR
+        value: /var/data
+    # Persistent storage is required to retain SQLite data across deploys/restarts.
+    # Attach a Render persistent disk at /var/data before using this in production.
