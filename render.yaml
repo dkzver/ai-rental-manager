@@ -1,0 +1,25 @@
+databases:
+  - name: rental-manager-db
+    plan: free
+    databaseName: rental_manager
+    user: rental_manager
+    region: singapore
+
+services:
+  - type: web
+    name: ai-rental-manager
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: ADMIN_TOKEN
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: rental-manager-db
+          property: connectionString
