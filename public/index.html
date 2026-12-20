@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f5f6f8">
+  <title>RentalPilot — управление арендой</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="#"><span class="brand-mark">R</span><span>rentalpilot<small>AI RENTAL MANAGER</small></span></a>
+      <div class="nav-label">РАБОЧЕЕ ПРОСТРАНСТВО</div>
+      <a class="nav active" href="#overview">◫ <span>Обзор</span></a>
+      <a class="nav" href="#properties">⌂ <span>Объекты</span></a>
+      <a class="nav" href="#bookings">▦ <span>Бронирования</span></a>
+      <a class="nav" href="#tasks">✓ <span>Задачи</span></a>
+      <div class="sidebar-bottom"><div class="avatar">A</div><div><b>Администратор</b><small>Управление объектами</small></div></div>
+    </aside>
+    <main class="main">
+      <header class="topbar"><div><div class="eyebrow">ПАНЕЛЬ УПРАВЛЕНИЯ</div><h1>Добро пожаловать</h1><p>Сводка по вашему бизнесу аренды</p></div><div class="top-actions"><span class="status-dot">Система активна</span><button class="btn btn-dark" id="settingsBtn">Доступ</button></div></header>
+      <section id="overview">
+        <div class="stats">
+          <article class="stat"><span>Активные объекты</span><strong id="statProperties">—</strong><small>В управлении</small></article>
+          <article class="stat"><span>Бронирования</span><strong id="statBookings">—</strong><small>Ожидают и подтверждены</small></article>
+          <article class="stat"><span>Открытые задачи</span><strong id="statTasks">—</strong><small>Требуют внимания</small></article>
+          <article class="stat"><span>Выручка</span><strong id="statRevenue">—</strong><small>Подтверждено и завершено</small></article>
+        </div>
+      </section>
+      <section class="content-grid">
+        <article class="panel" id="bookings"><div class="panel-head"><div><div class="eyebrow">УПРАВЛЕНИЕ</div><h2>Бронирования</h2></div><button class="btn btn-primary" id="newBookingBtn">＋ Добавить</button></div><div class="table-wrap"><table><thead><tr><th>ГОСТЬ</th><th>ОБЪЕКТ</th><th>ДАТЫ</th><th>СУММА</th><th>СТАТУС</th><th></th></tr></thead><tbody id="bookingRows"><tr><td colspan="6" class="empty">Введите токен доступа, чтобы загрузить данные</td></tr></tbody></table></div></article>
+        <article class="panel" id="tasks"><div class="panel-head"><div><div class="eyebrow">ОПЕРАЦИИ</div><h2>Задачи</h2></div><button class="btn btn-light" id="newTaskBtn">＋ Задача</button></div><div id="taskList" class="task-list"><div class="empty">Нет загруженных задач</div></div></article>
+      </section>
+      <section class="panel properties-panel" id="properties"><div class="panel-head"><div><div class="eyebrow">ВАШ ФОНД</div><h2>Объекты размещения</h2></div><button class="btn btn-primary" id="newPropertyBtn">＋ Добавить объект</button></div><div id="propertyGrid" class="property-grid"><div class="empty">Добавьте первый объект размещения</div></div></section>
+      <footer>RentalPilot <span>•</span> MVP для управления посуточной арендой</footer>
+    </main>
+  </div>
+  <dialog id="accessDialog"><form method="dialog" class="dialog-form"><div class="eyebrow">БЕЗОПАСНОСТЬ</div><h2>Доступ администратора</h2><p>Токен хранится только в текущей сессии браузера.</p><input id="tokenInput" type="password" placeholder="ADMIN_TOKEN" autocomplete="off"><div class="dialog-actions"><button class="btn btn-light">Отмена</button><button class="btn btn-primary" id="saveTokenBtn" value="save">Подключиться</button></div></form></dialog>
+  <dialog id="entityDialog"><form id="entityForm" class="dialog-form"><div class="eyebrow" id="formEyebrow">НОВАЯ ЗАПИСЬ</div><h2 id="formTitle">Добавить</h2><div id="formFields" class="form-fields"></div><div class="dialog-actions"><button type="button" class="btn btn-light" id="cancelEntity">Отмена</button><button class="btn btn-primary" type="submit">Сохранить</button></div></form></dialog>
+  <div id="toast" role="status"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
